@@ -135,6 +135,7 @@
     <ClInclude Include="..\..\..\Code\max\Compiling\Polyfills\IsConstantEvaluated.hpp" />
     <ClInclude Include="..\..\..\Code\max\Compiling\TypePunning.hpp" />
     <ClInclude Include="..\..\..\Code\max\Compiling\UnreferencedValue.hpp" />
+    <ClInclude Include="..\..\..\Code\max\Containers\DynamicLibrary.hpp" />
     <ClInclude Include="..\..\..\Code\max\Containers\Point.hpp" />
     <ClInclude Include="..\..\..\Code\max\Containers\PointTest.hpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
@@ -323,6 +324,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="..\..\..\Code\max\Containers\DynamicLibrary.cpp" />
     <ClCompile Include="..\..\..\Code\max\Containers\PointTest.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
