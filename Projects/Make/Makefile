@@ -21,7 +21,7 @@ ifeq (1, $(32_BIT))
 	IS_64_BIT = false
 endif
 
-LIBRARY = Build/libmax.a
+LIBRARY = libmax.a
 
 CXX_SRCS = \
 	../../Code/max/Containers/StateMachine/EnumMatcher.cpp \
@@ -65,7 +65,7 @@ LIBRARY_PATHS = \
 LIBRARY_PATHS_FLAGS = $(foreach d, $(LIBRARY_PATHS), -L$d)
 
 
-AUTOMATED_TEST_PROGRAM = Build/maxAutomatedTests
+AUTOMATED_TEST_PROGRAM = maxAutomatedTests
 
 AUTOMATED_TEST_CXX_SRCS = \
 	../../Code/max/Algorithms/CountZeroesTest.cpp \
@@ -89,7 +89,7 @@ AUTOMATED_TEST_CXX_SRCS = \
 AUTOMATED_TEST_CXX_OBJS = $(patsubst ../../Code/%.cpp,Build/Objects/%.o,$(AUTOMATED_TEST_CXX_SRCS))
 
 
-MANUAL_TEST_PROGRAM = Build/maxManualTests
+MANUAL_TEST_PROGRAM = maxManualTests
 
 MANUAL_TEST_CXX_SRCS = \
 	../../Code/max/Compiling/AliasingOptimizationsTest.cpp \
@@ -106,35 +106,27 @@ endif
 CPPFLAGS += $(INCLUDE_PATHS_FLAGS) -std=c++23 -Werror -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion $(TARGET_BIT_FLAG)
 LINKER_FLAGS += $(LIBRARY_PATHS_FLAGS)
 
-
-
+OBJECTS = $(CXX_OBJS) $(AUTOMATED_TEST_CXX_OBJS) $(MANUAL_TEST_CXX_OBJS)
+DEPENDENCIES = $(OBJECTS:.o=.d)
 
 all: $(LIBRARY) $(AUTOMATED_TEST_PROGRAM) $(MANUAL_TEST_PROGRAM)
 
 $(LIBRARY): $(PCH_OBJS) $(CXX_OBJS)
-	ar rcs libmax.a $(CXX_OBJS)
+	ar rcs $@ $(CXX_OBJS)
 
-$(CXX_OBJS): $(CXX_SRCS)
+Build/Objects/%.o: ../../Code/%.cpp
 	mkdir -p $(dir $@)
-	$(CXX) -g $(CPPFLAGS) -c $(patsubst Build/Objects/%.o,../../Code/%.cpp,$@) -o $@
+	$(CXX) -g $(CPPFLAGS) -MMD -MP -c $< -o $@
 
-$(AUTOMATED_TEST_PROGRAM): $(AUTOMATED_TEST_CXX_OBJS)
-	$(CXX) $(TARGET_BIT_FLAG) -g $(AUTOMATED_TEST_CXX_OBJS) $(LINKER_FLAGS) -lmax -o maxAutomatedTests
+$(AUTOMATED_TEST_PROGRAM): $(AUTOMATED_TEST_CXX_OBJS) $(LIBRARY)
+	$(CXX) $(TARGET_BIT_FLAG) -g $(AUTOMATED_TEST_CXX_OBJS) $(LINKER_FLAGS) -lmax -o $@
 
-$(AUTOMATED_TEST_CXX_OBJS): $(AUTOMATED_TEST_CXX_SRCS)
-	mkdir -p $(dir $@)
-	$(CXX) -g $(CPPFLAGS) -c $(patsubst Build/Objects/%.o,../../Code/%.cpp,$@) -o $@
+$(MANUAL_TEST_PROGRAM): $(MANUAL_TEST_CXX_OBJS) $(LIBRARY)
+	$(CXX) $(TARGET_BIT_FLAG) -g $(MANUAL_TEST_CXX_OBJS) $(LINKER_FLAGS) -lmax -o $@
 
-$(MANUAL_TEST_PROGRAM): $(MANUAL_TEST_CXX_OBJS)
-	$(CXX) $(TARGET_BIT_FLAG) -g $(MANUAL_TEST_CXX_OBJS) $(LINKER_FLAGS) -lmax -o maxManualTests
-
-$(MANUAL_TEST_CXX_OBJS): $(AUTOMATED_TEST_CXX_SRCS)
-	mkdir -p $(dir $@)
-	$(CXX) -g $(CPPFLAGS) -c $(patsubst Build/Objects/%.o,../../Code/%.cpp,$@) -o $@
+-include $(DEPENDENCIES)
 
 .PHONY: clean
 distclean: clean
 clean:
-	for file in $(LIBRARY) $(CXX_OBJS) $(AUTOMATED_TEST_PROGRAM) $(AUTOMATED_TEST_CXX_OBJS) $(MANUAL_TEST_PROGRAM) $(MANUAL_TEST_CXX_OBJS) ; do \
-		rm $${file} ; \
-	done
+	$(RM) $(LIBRARY) $(OBJECTS) $(DEPENDENCIES) $(AUTOMATED_TEST_PROGRAM) $(MANUAL_TEST_PROGRAM)
